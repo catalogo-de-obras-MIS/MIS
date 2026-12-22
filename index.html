@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Obras do Acervo | MIS-CE (2022–2026)</title>
+
+  <!-- Google Fonts: Inter + Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            bgCanvas: '#F7F5F0',
+            surface: '#FFFFFF',
+            borderSubtle: '#E5E0D5',
+            terracotta: '#C84B31',
+            atlantico: '#1D4ED8',
+            ambar: '#D97706',
+            acervo: '#0F766E',
+            ink: '#18181B',
+            muted: '#57534E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #18181B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+    /* Smooth custom scrollbar for drawer & table */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F5F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6D0C4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8B0A0;
+    }
+    .drawer-backdrop {
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F7F5F0] text-[#18181B] antialiased selection:bg-[#C84B31]/15 selection:text-[#C84B31]">
+
+  <!-- Toast / Message Box (never alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-[#E5E0D5] bg-[#18181B] px-4 py-3 text-sm font-medium text-white shadow-xl transition-all duration-300">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Top Editorial Header -->
+  <header class="sticky top-0 z-30 border-b border-[#E5E0D5] bg-[#F7F5F0]/95 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-[#C84B31]"></span>
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[#57534E]">
+              Museu da Imagem e do Som do Ceará • Curadoria Digital
+            </span>
+          </div>
+          <h1 class="font-display text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
+            Catálogo de Obras do Acervo <span class="text-[#000000]">| MIS_CE (2022 - 2026)</span>
+          </h1>
+          <p class="max-w-3xl text-sm text-[#57534E]">
+            Painel interativo de acompanhamento curatorial, mapeamento espacial, editais e vigência de licenciamento das obras exibidas no acervo contemporâneo.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnClearFilters"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-[#E5E0D5] bg-white px-4 py-2.5 text-sm font-medium text-[#18181B] shadow-sm transition hover:border-[#C84B31]/50 hover:bg-[#FAF8F5] active:scale-[0.99]"
+          >
+            <svg class="h-4 w-4 text-[#57534E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Limpar filtros
+          </button>
+
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#C84B31] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B03F27] active:scale-[0.99]"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar CSV filtrado
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- KPI Cards Section -->
+    <section aria-label="Indicadores principais" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <!-- Total de Obras -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm transition hover:border-[#C84B31]/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#57534E]">Total de Obras</p>
+            <p id="kpiTotal" class="font-display mt-2 text-3xl font-bold text-[#18181B]">84</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C84B31]/10 text-[#C84B31]">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiTotalSub" class="mt-3 text-xs text-[#57534E]">Dataset completo (2022–2026)</p>
+      </div>
+
+      <!-- Categorias / Espaços -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm transition hover:border-[#1D4ED8]/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#57534E]">Categorias / Espaços</p>
+            <p id="kpiCategorias" class="font-display mt-2 text-3xl font-bold text-[#1D4ED8]">4</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8]/10 text-[#1D4ED8]">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
+            </svg>
+          </span>
+        </div>
+        <p class="mt-3 text-xs text-[#57534E]">Imersiva, Painéis, Fachada, Sonora</p>
+      </div>
+
+      <!-- Obras Licenciadas -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm transition hover:border-[#0F766E]/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#57534E]">Obras Licenciadas</p>
+            <p id="kpiLicenciadas" class="font-display mt-2 text-3xl font-bold text-[#0F766E]">55</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E]/10 text-[#0F766E]">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiLicenciadasPct" class="mt-3 text-xs text-[#57534E]">Inclui vigências, indeterminado e “Licenciada?”</p>
+      </div>
+
+      <!-- Obras Comissionadas -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm transition hover:border-[#D97706]/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#57534E]">Obras Comissionadas</p>
+            <p id="kpiComissionadas" class="font-display mt-2 text-3xl font-bold text-[#D97706]">15</p>
+          </div>
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D97706]/10 text-[#D97706]">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiComissionadasPct" class="mt-3 text-xs text-[#57534E]">Encomendas e produções dedicadas</p>
+      </div>
+    </section>
+
+    <!-- Interactive Filters Bar -->
+    <section aria-label="Filtros do catálogo" class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+        <!-- Busca textual -->
+        <div class="lg:col-span-4">
+          <label for="filterSearch" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            Busca textual
+          </label>
+          <div class="relative">
+            <input
+              id="filterSearch"
+              type="text"
+              placeholder="Obra, artista, coletivo ou projeto..."
+              class="w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] py-2.5 pl-10 pr-3 text-sm text-[#18181B] placeholder-[#8A847B] transition focus:border-[#C84B31] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C84B31]/15"
+            />
+            <svg class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#8A847B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Categoria -->
+        <div class="lg:col-span-2">
+          <label for="filterCategoria" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            Categoria
+          </label>
+          <select id="filterCategoria" class="w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] px-3 py-2.5 text-sm text-[#18181B] transition focus:border-[#C84B31] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C84B31]/15">
+            <option value="Todas">Todas</option>
+            <option value="Imersiva">Imersiva</option>
+            <option value="Painéis">Painéis</option>
+            <option value="Fachada">Fachada</option>
+            <option value="Sonora">Sonora</option>
+          </select>
+        </div>
+
+        <!-- Ano -->
+        <div class="lg:col-span-2">
+          <label for="filterAno" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            Ano de Exibição
+          </label>
+          <select id="filterAno" class="w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] px-3 py-2.5 text-sm text-[#18181B] transition focus:border-[#C84B31] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C84B31]/15">
+            <option value="Todos">Todos</option>
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+          </select>
+        </div>
+
+        <!-- Tipo de Acervo -->
+        <div class="lg:col-span-2">
+          <label for="filterAcervo" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            Tipo de Acervo
+          </label>
+          <select id="filterAcervo" class="w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] px-3 py-2.5 text-sm text-[#18181B] transition focus:border-[#C84B31] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C84B31]/15">
+            <option value="Todos">Todos</option>
+            <option value="Licenciada">Licenciada</option>
+            <option value="Comissionada">Comissionada</option>
+            <option value="Evento particular">Evento particular</option>
+            <option value="Não informado">Não informado</option>
+          </select>
+        </div>
+
+        <!-- Projeto / Edital -->
+        <div class="lg:col-span-2">
+          <label for="filterProjeto" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            Projeto / Edital
+          </label>
+          <select id="filterProjeto" class="w-full rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] px-3 py-2.5 text-sm text-[#18181B] transition focus:border-[#C84B31] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C84B31]/15">
+            <option value="Todos">Todos</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Filter Chips & Count -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0D5]/80 pt-3">
+        <div id="activeChips" class="flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
+          <span>Nenhum filtro adicional aplicado.</span>
+        </div>
+        <div id="resultCounter" class="text-xs font-semibold text-[#18181B]">
+          Exibindo 84 de 84 obras
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Grid -->
+    <section aria-label="Visualizações analíticas" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- 1. Obras por Ano e Categoria (Stacked Bar) -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-4 flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-display text-base font-bold text-[#18181B]">Obras por Ano e Categoria</h2>
+            <p class="text-xs text-[#57534E]">Distribuição empilhada por espaço expositivo (2022–2026)</p>
+          </div>
+          <span class="rounded-lg bg-[#F7F5F0] px-2.5 py-1 text-[11px] font-medium text-[#57534E]">Barras empilhadas</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartAnoCategoria"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Tipo de Acervo / Licenciamento (Doughnut) -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-4 flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-display text-base font-bold text-[#18181B]">Tipo de Acervo / Licenciamento</h2>
+            <p class="text-xs text-[#57534E]">Proporção entre licenciadas, comissionadas, eventos e sem registro</p>
+          </div>
+          <span class="rounded-lg bg-[#F7F5F0] px-2.5 py-1 text-[11px] font-medium text-[#57534E]">Rosca</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartTipoAcervo"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. Obras por Projeto / Edital (Horizontal Bar) -->
+      <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-7">
+        <div class="mb-4 flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-display text-base font-bold text-[#18181B]">Obras por Projeto / Edital</h2>
+            <p class="text-xs text-[#57534E]">Agrupamento por Ocupa MIS, Ateliê de Criação e Acervo Geral</p>
+          </div>
+          <span class="rounded-lg bg-[#F7F5F0] px-2.5 py-1 text-[11px] font-medium text-[#57534E]">Agrupado</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartProjetos"></canvas>
+        </div>
+      </div>
+
+      <!-- 4. Resumo Técnico de Painéis -->
+      <div class="flex flex-col justify-between rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-5">
+        <div>
+          <div class="mb-4 flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base font-bold text-[#18181B]">Resumo Técnico de Painéis</h2>
+              <p class="text-xs text-[#57534E]">Suportes e tecnologias registradas na categoria Painéis</p>
+            </div>
+            <span id="panelTotalBadge" class="rounded-full bg-[#1D4ED8]/10 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8]">
+              13 obras
+            </span>
+          </div>
+
+          <div id="panelSummaryList" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-[#E5E0D5] bg-[#FAF8F5] px-3.5 py-2.5 text-xs text-[#57534E]">
+          Clique em um suporte para filtrar obras compatíveis ou inspecione os detalhes na tabela abaixo.
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Table / Card Grid Section -->
+    <section aria-label="Listagem de obras" class="rounded-2xl border border-[#E5E0D5] bg-white shadow-sm">
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-3 border-b border-[#E5E0D5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-display text-lg font-bold text-[#18181B]">Acervo Catalogado</h2>
+          <p class="text-xs text-[#57534E]">Selecione qualquer obra para abrir a ficha curatorial completa.</p>
+        </div>
+
+        <div class="inline-flex rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-1">
+          <button
+            id="viewTableBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#18181B] shadow-sm transition"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M3 6h18M3 18h18" />
+            </svg>
+            Tabela
+          </button>
+          <button
+            id="viewGridBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:text-[#18181B]"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            Grade de Cartões
+          </button>
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div id="tableView" class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-[#E5E0D5] text-left text-sm">
+          <thead class="bg-[#FAF8F5] text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            <tr>
+              <th class="cursor-pointer select-none px-4 py-3.5 hover:text-[#18181B]" data-sort="ano">
+                <div class="flex items-center gap-1">Ano <span class="sort-indicator text-[10px]">↕</span></div>
+              </th>
+              <th class="cursor-pointer select-none px-4 py-3.5 hover:text-[#18181B]" data-sort="obra">
+                <div class="flex items-center gap-1">Obra <span class="sort-indicator text-[10px]">↕</span></div>
+              </th>
+              <th class="cursor-pointer select-none px-4 py-3.5 hover:text-[#18181B]" data-sort="artista">
+                <div class="flex items-center gap-1">Artista / Realizador <span class="sort-indicator text-[10px]">↕</span></div>
+              </th>
+              <th class="cursor-pointer select-none px-4 py-3.5 hover:text-[#18181B]" data-sort="categoria">
+                <div class="flex items-center gap-1">Categoria <span class="sort-indicator text-[10px]">↕</span></div>
+              </th>
+              <th class="hidden px-4 py-3.5 md:table-cell">Projeto / Edital</th>
+              <th class="cursor-pointer select-none px-4 py-3.5 hover:text-[#18181B]" data-sort="tipo_acervo">
+                <div class="flex items-center gap-1">Acervo <span class="sort-indicator text-[10px]">↕</span></div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-[#E5E0D5]/70 bg-white">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Grid View -->
+      <div id="gridView" class="hidden grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden px-6 py-14 text-center">
+        <p class="font-display text-base font-semibold text-[#18181B]">Nenhuma obra encontrada</p>
+        <p class="mt-1 text-sm text-[#57534E]">Tente ajustar os termos da busca ou limpar os filtros ativos.</p>
+      </div>
+    </section>
+
+    <!-- Transparency Note Footer -->
+    <footer class="rounded-2xl border border-[#E5E0D5] bg-white p-5 text-xs leading-relaxed text-[#57534E] shadow-sm">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div class="space-y-1.5">
+          <p class="font-display text-sm font-bold text-[#18181B]">Nota de Transparência de Dados</p>
+          <p>
+            Este painel reflete integralmente os <strong>84 registros</strong> embutidos da planilha <code class="rounded bg-[#F7F5F0] px-1.5 py-0.5 font-mono text-[11px] text-[#18181B]">Obras_Interativo.xlsx</code>.
+            Há registros com licenciamento <strong>Não informado</strong> — especialmente em <strong>Fachada</strong> (9 de 9 obras) e em parte de <strong>Sonora</strong> (4 de 7 obras).
+          </p>
+          <p>
+            Na categoria <strong>Imersiva</strong>, a obra <em>“O que não nos disseram 'OQNND'”</em> (Valentino Kmentt, 2024) apresenta o marcador de verificação <strong>“Licenciada?”</strong>, contabilizado no grupo de obras licenciadas para fins de triagem curatorial.
+          </p>
+        </div>
+        <div class="shrink-0 rounded-xl bg-[#F7F5F0] px-3 py-2 text-[11px] font-medium text-[#57534E]">
+          MIS-CE • 2022–2026
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Slide-over Detail Drawer -->
+  <div id="drawerOverlay" class="drawer-backdrop fixed inset-0 z-40 hidden bg-black/35 transition-opacity" aria-hidden="true"></div>
+  <aside
+    id="detailDrawer"
+    aria-label="Detalhes da obra"
+    class="fixed right-0 top-0 z-50 flex h-full w-full max-w-lg translate-x-full flex-col border-l border-[#E5E0D5] bg-white shadow-2xl transition-transform duration-300"
+  >
+    <div class="flex items-center justify-between border-b border-[#E5E0D5] px-6 py-4">
+      <div>
+        <span id="drawerId" class="text-xs font-semibold uppercase tracking-wider text-[#C84B31]">Registro #00</span>
+        <h3 class="font-display text-lg font-bold text-[#18181B]">Ficha da Obra</h3>
+      </div>
+      <button
+        id="btnCloseDrawer"
+        type="button"
+        class="rounded-xl border border-[#E5E0D5] p-2 text-[#57534E] transition hover:bg-[#F7F5F0] hover:text-[#18181B]"
+        aria-label="Fechar ficha"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawerContent" class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <script>
+    // Exact embedded dataset (84 obras)
+    const OBRAS_DATA = [
+      {"id":1,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2022","obra":"Ontem Choveu no Futuro","artista":"Batman Zavareze","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":2,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2022","obra":"Horizontes Desejantes","artista":"Batman Zavareze","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":3,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2022","obra":"CORAGEM","artista":"Atelie Imersivo - Mestre é quem de repente aprende","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":4,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2023","obra":"Ednardo Multi mídia","artista":"Maira Sales","painel":null,"acervo_raw":"Evento particular","tipo_acervo":"Evento particular"},
+      {"id":5,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2023","obra":"Chico da Silva","artista":"Valentino Kmentt","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":6,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"O que não nos disseram \"OQNND\"","artista":"Valentino Kmentt","painel":null,"acervo_raw":"Licenciada?","tipo_acervo":"Licenciada"},
+      {"id":7,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Fragmento KYMERA","artista":"Obra Coletiva","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":8,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Aves do Ceará","artista":"VJ Suave","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":9,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Do Ponto ao Patrimônio","artista":"UFC - Cientistas Chefe da Cultura","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":10,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Farkas","artista":"Wellington Gadelha","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":11,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Vermelho vivo","artista":"Wellington Gadelha","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":12,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2024","obra":"Fosseis do Cariri","artista":"Professor Adriano oliveira e LabVIS – Laboratório de visualizações interativas e simulações","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":13,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2025","obra":"Kebranto","artista":"Jonas Van e Juno B","painel":null,"acervo_raw":"Licenciada Fev/25 - Ago/25","tipo_acervo":"Licenciada"},
+      {"id":14,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2025","obra":"Re_floresta","artista":"Roberta Carvalho","painel":null,"acervo_raw":"Licenciada Abr/25 - Out/25","tipo_acervo":"Licenciada"},
+      {"id":15,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2025","obra":"AVATARA","artista":"Denis Rouver","painel":null,"acervo_raw":"Licenciada Ago/25 - Fev/26","tipo_acervo":"Licenciada"},
+      {"id":16,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2025","obra":"O Paraquedista","artista":"Cao Guimarães e O Grivo","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":17,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Apenas Lembranças","artista":"Isadora Stevani e Fernando Catatau","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":18,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Ypykuéra: Povos Originários e a Megafauna","artista":"Laboratório de vizualizações interativas e Simulações (LABVIS) da Universidade Federal do Ceará UFC em Parceria com o Lunart Estúdio de animação","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":19,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Procedimentos para criar um desenho cintilante","artista":"Plantomorpho","painel":null,"acervo_raw":"Licenciada - Jun/26 - Fev/27","tipo_acervo":"Licenciada"},
+      {"id":20,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Oríkì de instrução: Como falar com a natureza","artista":"Ayrson Heráclito","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":21,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Xerimbabu Oré - Festa na floresta","artista":"Luan Rodriguês (Kambô)","painel":null,"acervo_raw":"Comissionada","tipo_acervo":"Comissionada"},
+      {"id":22,"categoria":"Imersiva","projeto":"Acervo Geral / Programação","ano":"2026","obra":"Festival Solar - O Feitiço das Imagens","artista":"Tibico Br e Thaís Monteiro","painel":null,"acervo_raw":"Licenciada - Abr/27","tipo_acervo":"Licenciada"},
+      {"id":23,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Ruína, Rastro e Imaginação: Um devir negro nas imagens","artista":"Felipe Camilo Mesquita Kardoso","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":24,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Elas chegam pelo mar","artista":"Marília Oliveira","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":25,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Futurologia ou a possibilidade de fabular o amanhã","artista":"Jeff Santos","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":26,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Salão das aberrâncias","artista":"Plantomorpho","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":27,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Pensar-falar pretuguês: movimentos e presenças","artista":"Téa Marcelo","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":28,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Cama de baleia","artista":"Taís Monteiro","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":29,"categoria":"Imersiva","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Assentamento","artista":"Zwanga Adjoa Nyack","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":30,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Trilhas","artista":"Léo Silva","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":31,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Disco Extrema","artista":"Lyna Lurex","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":32,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Taquara Warau","artista":"Eric Barbosa","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":33,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Fome de Brazil","artista":"Eduardo Bruno","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":34,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Adiante","artista":"Geane Albuquerque de Souza","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":35,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Salve Iemanjá","artista":"Hector Isaias","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":36,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Encantoré","artista":"Henrique Dídimo","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":37,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Num Piscar de Olhos","artista":"Matheus Silva Rocha","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":38,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Ô","artista":"Coletivo No Barraco da Constância Tem!","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":39,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Dia a Dia das Galineas","artista":"Gadi Bergamota","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":40,"categoria":"Imersiva","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Feed: Alimento","artista":"Sy Gomes","painel":null,"acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":41,"categoria":"Imersiva","projeto":"OCUPA MIS 2023","ano":"2024","obra":"FORTALEZA UTOPIA ANCESTRAL","artista":"Rafael Mourão e Nyclolas Di","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":42,"categoria":"Imersiva","projeto":"OCUPA MIS 2023","ano":"2024","obra":"GUIA","artista":"Marissa Noana","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":43,"categoria":"Imersiva","projeto":"OCUPA MIS 2023","ano":"2024","obra":"QUINBANDARIAS DEMANDAS CONTRA COLONIAIS","artista":"Paolla Martins","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":44,"categoria":"Imersiva","projeto":"OCUPA MIS 2023","ano":"2024","obra":"RmX Diáspora","artista":"Uirá dos Reis","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":45,"categoria":"Imersiva","projeto":"OCUPA MIS 2023","ano":"2024","obra":"SYTYA","artista":"Trojany e Taís Koshino","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":46,"categoria":"Imersiva","projeto":"OCUPA MIS 2024","ano":"2025","obra":"7 ARRAIAS","artista":"Kulumym-açu","painel":null,"acervo_raw":"Licenciada 2024 - 2029","tipo_acervo":"Licenciada"},
+      {"id":47,"categoria":"Imersiva","projeto":"OCUPA MIS 2024","ano":"2025","obra":"CEUS ESCARLATES","artista":"Instituto Luis Karimai e Poesia da Luz","painel":null,"acervo_raw":"Licenciada 2024 - 2029","tipo_acervo":"Licenciada"},
+      {"id":48,"categoria":"Imersiva","projeto":"OCUPA MIS 2024","ano":"2025","obra":"SERPENTINE","artista":"Aspásia Mariana","painel":null,"acervo_raw":"Licenciada 2024 - 2029","tipo_acervo":"Licenciada"},
+      {"id":49,"categoria":"Imersiva","projeto":"OCUPA MIS 2024","ano":"2025","obra":"SERTÃO A DERIVA","artista":"André Moura Lopes e Mateus Uchôa","painel":null,"acervo_raw":"Licenciada 2024 - 2029","tipo_acervo":"Licenciada"},
+      {"id":50,"categoria":"Imersiva","projeto":"OCUPA MIS 2024","ano":"2025","obra":"SIMBIOSE FLORESTAL","artista":"Ruído Preto, Gabrielle Neara, Laila Borges e Natália Coehl","painel":null,"acervo_raw":"Licenciada 2024 - 2029","tipo_acervo":"Licenciada"},
+      {"id":51,"categoria":"Imersiva","projeto":"OCUPA MIS 2025","ano":"2026","obra":"ANTROPOCENAS","artista":"Falteus","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":52,"categoria":"Imersiva","projeto":"OCUPA MIS 2025","ano":"2026","obra":"CEMITERIO","artista":"Gaby Trindade","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":53,"categoria":"Imersiva","projeto":"OCUPA MIS 2025","ano":"2026","obra":"TENHO UM OCEANO","artista":"Yvy","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":54,"categoria":"Imersiva","projeto":"OCUPA MIS 2025","ano":"2026","obra":"QUANDO A SERPENTE DESENHA O SOM","artista":"Merremii","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":55,"categoria":"Imersiva","projeto":"OCUPA MIS 2025","ano":"2026","obra":"CARIMBAMBA","artista":"Talyson","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":56,"categoria":"Fachada","projeto":"OCUPA MIS 2023","ano":"2024","obra":"Lutas! Memórias da terra","artista":"Iago Barreto","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":57,"categoria":"Fachada","projeto":"OCUPA MIS 2023","ano":"2024","obra":"A MARÉ VAI SUBIR","artista":"Joca","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":58,"categoria":"Fachada","projeto":"OCUPA MIS 2023","ano":"2024","obra":"Quando Céus e Pedras transformam tudo em lama","artista":"Pedra Silva","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":59,"categoria":"Fachada","projeto":"OCUPA MIS 2024","ano":"2025","obra":"BIWOMAN","artista":"Bárbara Banida","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":60,"categoria":"Fachada","projeto":"OCUPA MIS 2024","ano":"2025","obra":"Morada Nova Game","artista":"Ingra Rabelo","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":61,"categoria":"Fachada","projeto":"OCUPA MIS 2024","ano":"2025","obra":"Ninguém na Família Nunca Morreu de Amor","artista":"Mayra Fernandes","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":62,"categoria":"Fachada","projeto":"OCUPA MIS 2025","ano":"2026","obra":"ENTRE O CÉU E A TERRA","artista":"Flávia Almeida (Ela/Dela)","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":63,"categoria":"Fachada","projeto":"OCUPA MIS 2025","ano":"2026","obra":"Pesca, Substantivo Feminino: Fabulações para Simoa e Esperança","artista":"Jotta Amancio Tomaz (Ela/Dela)","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":64,"categoria":"Fachada","projeto":"OCUPA MIS 2025","ano":"2026","obra":"kilembe","artista":"Luiz Jorge Luli Pinheiro e Silva (Ele/Dele)","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":65,"categoria":"Painéis","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Projeto cara pálida","artista":"Lívio","painel":"LED Externo","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":66,"categoria":"Painéis","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Casa corpo em memória anhamum","artista":"Nágila Gonçalves","painel":"LED Externo","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":67,"categoria":"Painéis","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Me afoguei várias vezes até sentir que profundo é onde eu moro","artista":"Sid","painel":"LED Externo / LED Escada","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":68,"categoria":"Painéis","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Rede de apoio - uni mão","artista":"Camila Albuquerque","painel":"LED Externo","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":69,"categoria":"Painéis","projeto":"ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)","ano":"2023","obra":"Superfície do cinema chapliniano entre corpo e imagem","artista":"Apolo - Chaplin Cearense","painel":"LED EXTERNO (1 vídeo) VideoWall 3X1 (2 vídeos)","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":70,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Transdermal","artista":"Garu Pirani","painel":"Instalação Realidade Aumentada - VideoWall 3X1","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":71,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Cara de Mulher","artista":"Paula Duarte de Sousa","painel":"LED Escada","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":72,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Redenção 2083","artista":"Antonio Wilame Ferreira da Silva Junior","painel":"LED Externo + Realidade Aumentada","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":73,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Scorpion","artista":"Juno Franco Braga","painel":"LED Externo","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":74,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Tríptica Francisca Jane Nazareth","artista":"Ana Luiza Sousa Rios","painel":"VW 3X1 (TELAS INDIVIDUALIZADAS)","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":75,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Gota-Lágrima (5 Vídeos)","artista":"Fernando Jorge","painel":"VideoWall 3X1","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":76,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Negro, Canto","artista":"Haroldo Bezerra Saboia Filho","painel":"LED Externo","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":77,"categoria":"Painéis","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Acertos do poeta errante (Mário Gomes)","artista":"Juliana Carvalho Mota","painel":"OBRA INTERATIVA – SOFTWARE","acervo_raw":"Licenciada 2022 - 2027","tipo_acervo":"Licenciada"},
+      {"id":78,"categoria":"Sonora","projeto":"OCUPA MIS 2022","ano":"2023","obra":"Ilusão-Contra-Ilusão","artista":"Fabio Alves","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":79,"categoria":"Sonora","projeto":"OCUPA MIS 2023","ano":"2024","obra":"Califórnia","artista":"Bárbara Banida, Rafaela Vasconcelos e Mariah Duarte","painel":null,"acervo_raw":"Licenciada 2023 - 2028","tipo_acervo":"Licenciada"},
+      {"id":80,"categoria":"Sonora","projeto":"OCUPA MIS 2023","ano":"2024","obra":"Manifesto do Sonho","artista":"Wellington Gadelha","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":81,"categoria":"Sonora","projeto":"OCUPA MIS 2024","ano":"2025","obra":"Ebó de Boca","artista":"izzi vitório (ele/dele)","painel":null,"acervo_raw":"Licenciada 2024- 2029","tipo_acervo":"Licenciada"},
+      {"id":82,"categoria":"Sonora","projeto":"OCUPA MIS 2024","ano":"2025","obra":"Agreste expandido","artista":"Vitor Cozilos Vitor (ele/dele)","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"},
+      {"id":83,"categoria":"Sonora","projeto":"OCUPA MIS 2025","ano":"2026","obra":"Santuário","artista":"Arrudas Maria Arruda de Souza Maciel (Ele/Dele)","painel":null,"acervo_raw":"Licenciada por tempo indeterminado","tipo_acervo":"Licenciada"},
+      {"id":84,"categoria":"Sonora","projeto":"OCUPA MIS 2025","ano":"2026","obra":"Baixio - nem todo silêncio deve ser quebrado","artista":"Dora Moreira (Ela/Dela)","painel":null,"acervo_raw":"Não informado","tipo_acervo":"Não informado"}
+    ];
+
+    // Application state
+    const state = {
+      search: '',
+      categoria: 'Todas',
+      ano: 'Todos',
+      tipo_acervo: 'Todos',
+      projeto: 'Todos',
+      viewMode: 'table', // 'table' | 'grid'
+      sortKey: 'ano',
+      sortDir: 'asc' // 'asc' | 'desc'
+    };
+
+    // Chart instances
+    let chartAnoCategoria = null;
+    let chartTipoAcervo = null;
+    let chartProjetos = null;
+
+    // Color palette tokens
+    const COLORS = {
+      terracotta: '#C84B31',
+      atlantico: '#1D4ED8',
+      ambar: '#D97706',
+      acervo: '#0F766E',
+      neutro: '#78716C'
+    };
+
+    const CATEGORY_COLORS = {
+      Imersiva: COLORS.terracotta,
+      Painéis: COLORS.atlantico,
+      Fachada: COLORS.ambar,
+      Sonora: COLORS.acervo
+    };
+
+    const ACERVO_COLORS = {
+      Licenciada: COLORS.acervo,
+      Comissionada: COLORS.terracotta,
+      'Evento particular': COLORS.atlantico,
+      'Não informado': '#A8A29E'
+    };
+
+    // Helper: Toast notification
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Helper: Escape HTML
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Helper: Category badge HTML
+    function categoryBadge(cat) {
+      const map = {
+        Imersiva: 'bg-[#C84B31]/10 text-[#C84B31] border-[#C84B31]/25',
+        Painéis: 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]/25',
+        Fachada: 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/25',
+        Sonora: 'bg-[#0F766E]/10 text-[#0F766E] border-[#0F766E]/25'
+      };
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${map[cat] || 'bg-stone-100 text-stone-700 border-stone-200'}">${escapeHtml(cat)}</span>`;
+    }
+
+    // Helper: Acervo badge HTML
+    function acervoBadge(tipo, raw) {
+      const isQuestion = raw && raw.includes('?');
+      const map = {
+        Licenciada: 'bg-[#0F766E]/10 text-[#0F766E] border-[#0F766E]/25',
+        Comissionada: 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/25',
+        'Evento particular': 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]/25',
+        'Não informado': 'bg-stone-100 text-stone-600 border-stone-200'
+      };
+      const label = isQuestion ? 'Licenciada?' : tipo;
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${map[tipo] || 'bg-stone-100 text-stone-700 border-stone-200'}" title="${escapeHtml(raw || tipo)}">${escapeHtml(label)}</span>`;
+    }
+
+    // Populate Project dropdown
+    function populateProjectFilter() {
+      const select = document.getElementById('filterProjeto');
+      const uniqueProjects = [...new Set(OBRAS_DATA.map(d => d.projeto))];
+      uniqueProjects.forEach(proj => {
+        const opt = document.createElement('option');
+        opt.value = proj;
+        opt.textContent = proj;
+        select.appendChild(opt);
+      });
+    }
+
+    // Filter dataset based on active state
+    function getFilteredData() {
+      const q = state.search.trim().toLowerCase();
+      return OBRAS_DATA.filter(item => {
+        if (state.categoria !== 'Todas' && item.categoria !== state.categoria) return false;
+        if (state.ano !== 'Todos' && item.ano !== state.ano) return false;
+        if (state.tipo_acervo !== 'Todos' && item.tipo_acervo !== state.tipo_acervo) return false;
+        if (state.projeto !== 'Todos' && item.projeto !== state.projeto) return false;
+        if (q) {
+          const hay = `${item.obra} ${item.artista} ${item.projeto} ${item.painel || ''} ${item.acervo_raw || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Sort dataset
+    function getSortedData(rows) {
+      const copy = [...rows];
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      copy.sort((a, b) => {
+        const key = state.sortKey;
+        const valA = String(a[key] || '').toLowerCase();
+        const valB = String(b[key] || '').toLowerCase();
+        if (key === 'ano') {
+          return (Number(a.ano) - Number(b.ano)) * dir || a.id - b.id;
+        }
+        return valA.localeCompare(valB, 'pt-BR') * dir;
+      });
+      return copy;
+    }
+
+    // Update KPI cards dynamically
+    function updateKPIs(rows) {
+      const total = rows.length;
+      const cats = new Set(rows.map(r => r.categoria)).size;
+      const licenciadas = rows.filter(r => r.tipo_acervo === 'Licenciada').length;
+      const comissionadas = rows.filter(r => r.tipo_acervo === 'Comissionada').length;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiCategorias').textContent = cats;
+      document.getElementById('kpiLicenciadas').textContent = licenciadas;
+      document.getElementById('kpiComissionadas').textContent = comissionadas;
+
+      document.getElementById('kpiTotalSub').textContent =
+        total === OBRAS_DATA.length ? 'Dataset completo (2022–2026)' : 'Recorte filtrado do acervo';
+
+      const licPct = total ? ((licenciadas / total) * 100).toFixed(1) : '0.0';
+      const comPct = total ? ((comissionadas / total) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiLicenciadasPct').textContent = `${licPct}% do recorte atual`;
+      document.getElementById('kpiComissionadasPct').textContent = `${comPct}% do recorte atual`;
+
+      document.getElementById('resultCounter').textContent =
+        `Exibindo ${total} de ${OBRAS_DATA.length} obras`;
+    }
+
+    // Render active filter chips
+    function renderChips() {
+      const container = document.getElementById('activeChips');
+      const chips = [];
+      if (state.search.trim()) chips.push({ label: `Busca: "${state.search.trim()}"`, key: 'search' });
+      if (state.categoria !== 'Todas') chips.push({ label: `Categoria: ${state.categoria}`, key: 'categoria' });
+      if (state.ano !== 'Todos') chips.push({ label: `Ano: ${state.ano}`, key: 'ano' });
+      if (state.tipo_acervo !== 'Todos') chips.push({ label: `Acervo: ${state.tipo_acervo}`, key: 'tipo_acervo' });
+      if (state.projeto !== 'Todos') chips.push({ label: `Projeto: ${state.projeto}`, key: 'projeto' });
+
+      if (chips.length === 0) {
+        container.innerHTML = '<span>Nenhum filtro adicional aplicado.</span>';
+        return;
+      }
+
+      container.innerHTML = chips.map(c => `
+        <button
+          type="button"
+          data-clear-key="${c.key}"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[#C84B31]/30 bg-[#C84B31]/10 px-3 py-1 text-xs font-medium text-[#C84B31] transition hover:bg-[#C84B31]/20"
+        >
+          ${escapeHtml(c.label)}
+          <span aria-hidden="true">×</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-clear-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-clear-key');
+          state[key] = key === 'search' ? '' : (key === 'categoria' ? 'Todas' : (key === 'ano' ? 'Todos' : (key === 'tipo_acervo' ? 'Todos' : 'Todos')));
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+    }
+
+    // Update Panel Technical Summary
+    function renderPanelSummary(rows) {
+      const panelRows = rows.filter(r => r.painel);
+      const badge = document.getElementById('panelTotalBadge');
+      const list = document.getElementById('panelSummaryList');
+      badge.textContent = `${panelRows.length} ${panelRows.length === 1 ? 'obra' : 'obras'}`;
+
+      const buckets = [
+        { label: 'LED Externo', match: p => /led externo/i.test(p), color: 'bg-[#1D4ED8]' },
+        { label: 'VideoWall 3X1 / VW 3X1', match: p => /videowall|vw 3x1/i.test(p), color: 'bg-[#C84B31]' },
+        { label: 'LED Escada', match: p => /led escada/i.test(p), color: 'bg-[#0F766E]' },
+        { label: 'Realidade Aumentada (RA)', match: p => /realidade aumentada/i.test(p), color: 'bg-[#D97706]' },
+        { label: 'Software / Interativa', match: p => /software|interativa/i.test(p), color: 'bg-[#57534E]' }
+      ];
+
+      const counts = buckets.map(b => ({
+        ...b,
+        count: panelRows.filter(r => b.match(r.painel)).length
+      }));
+
+      const maxCount = Math.max(1, ...counts.map(c => c.count));
+
+      list.innerHTML = counts.map(c => {
+        const pct = Math.round((c.count / maxCount) * 100);
+        return `
+          <button
+            type="button"
+            data-panel-search="${escapeHtml(c.label.split(' ')[0])}"
+            class="group w-full rounded-xl border border-[#E5E0D5]/80 bg-[#FAF8F5] px-3 py-2 text-left transition hover:border-[#1D4ED8]/40 hover:bg-white"
+          >
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[#18181B] group-hover:text-[#1D4ED8]">${escapeHtml(c.label)}</span>
+              <span class="font-semibold text-[#57534E]">${c.count}</span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E0D5]">
+              <div class="h-full rounded-full ${c.color} transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-panel-search]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const term = btn.getAttribute('data-panel-search');
+          state.categoria = 'Painéis';
+          state.search = term;
+          syncInputsFromState();
+          renderAll();
+          showToast(`Filtrado por Painéis: "${term}"`);
+        });
+      });
+    }
+
+    // Update Chart.js visualizations
+    function updateCharts(rows) {
+      const years = ['2022', '2023', '2024', '2025', '2026'];
+      const categories = ['Imersiva', 'Painéis', 'Fachada', 'Sonora'];
+
+      // 1. Stacked Bar: Ano x Categoria
+      const datasetsAno = categories.map(cat => ({
+        label: cat,
+        data: years.map(yr => rows.filter(r => r.ano === yr && r.categoria === cat).length),
+        backgroundColor: CATEGORY_COLORS[cat],
+        borderRadius: 6,
+        maxBarThickness: 44
+      }));
+
+      if (chartAnoCategoria) {
+        chartAnoCategoria.data.labels = years;
+        chartAnoCategoria.data.datasets = datasetsAno;
+        chartAnoCategoria.update();
+      } else {
+        chartAnoCategoria = new Chart(document.getElementById('chartAnoCategoria'), {
+          type: 'bar',
+          data: { labels: years, datasets: datasetsAno },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true, pointStyle: 'circle' } } },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EFECE6' } }
+            }
+          }
+        });
+      }
+
+      // 2. Doughnut: Tipo de Acervo
+      const acervoTypes = ['Licenciada', 'Comissionada', 'Evento particular', 'Não informado'];
+      const acervoCounts = acervoTypes.map(t => rows.filter(r => r.tipo_acervo === t).length);
+
+      if (chartTipoAcervo) {
+        chartTipoAcervo.data.labels = acervoTypes;
+        chartTipoAcervo.data.datasets[0].data = acervoCounts;
+        chartTipoAcervo.update();
+      } else {
+        chartTipoAcervo = new Chart(document.getElementById('chartTipoAcervo'), {
+          type: 'doughnut',
+          data: {
+            labels: acervoTypes,
+            datasets: [{
+              data: acervoCounts,
+              backgroundColor: acervoTypes.map(t => ACERVO_COLORS[t]),
+              borderColor: '#FFFFFF',
+              borderWidth: 3,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'right', labels: { boxWidth: 12, usePointStyle: true, pointStyle: 'circle' } } }
+          }
+        });
+      }
+
+      // 3. Bar: Projetos / Editais (shortened labels for readability)
+      const projectGroups = [
+        { short: 'Ocupa MIS 2022', match: p => p === 'OCUPA MIS 2022', color: COLORS.terracotta },
+        { short: 'Ateliê Criação (2022)', match: p => p.includes('ATELIÊ DE CRIAÇÃO'), color: COLORS.atlantico },
+        { short: 'Acervo Geral', match: p => p === 'Acervo Geral / Programação', color: COLORS.acervo },
+        { short: 'Ocupa MIS 2023', match: p => p === 'OCUPA MIS 2023', color: COLORS.ambar },
+        { short: 'Ocupa MIS 2024', match: p => p === 'OCUPA MIS 2024', color: '#6D28D9' },
+        { short: 'Ocupa MIS 2025', match: p => p === 'OCUPA MIS 2025', color: '#BE185D' }
+      ];
+
+      const projLabels = projectGroups.map(g => g.short);
+      const projValues = projectGroups.map(g => rows.filter(r => g.match(r.projeto)).length);
+      const projColors = projectGroups.map(g => g.color);
+
+      if (chartProjetos) {
+        chartProjetos.data.labels = projLabels;
+        chartProjetos.data.datasets[0].data = projValues;
+        chartProjetos.data.datasets[0].backgroundColor = projColors;
+        chartProjetos.update();
+      } else {
+        chartProjetos = new Chart(document.getElementById('chartProjetos'), {
+          type: 'bar',
+          data: {
+            labels: projLabels,
+            datasets: [{
+              label: 'Obras',
+              data: projValues,
+              backgroundColor: projColors,
+              borderRadius: 8,
+              maxBarThickness: 42
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EFECE6' } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // Render Table & Grid Views
+    function renderCatalog(rows) {
+      const sorted = getSortedData(rows);
+      const tbody = document.getElementById('tableBody');
+      const grid = document.getElementById('gridView');
+      const empty = document.getElementById('emptyState');
+      const tableView = document.getElementById('tableView');
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = '';
+        grid.innerHTML = '';
+        tableView.classList.add('hidden');
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      if (state.viewMode === 'table') {
+        tableView.classList.remove('hidden');
+        grid.classList.add('hidden');
+
+        tbody.innerHTML = sorted.map(item => `
+          <tr
+            data-id="${item.id}"
+            class="cursor-pointer transition hover:bg-[#FAF8F5]"
+          >
+            <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#57534E]">${escapeHtml(item.ano)}</td>
+            <td class="px-4 py-3.5 font-medium text-[#18181B]">
+              ${escapeHtml(item.obra)}
+              ${item.painel ? `<span class="ml-2 inline-block rounded bg-[#1D4ED8]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">${escapeHtml(item.painel)}</span>` : ''}
+            </td>
+            <td class="px-4 py-3.5 text-[#57534E]">${escapeHtml(item.artista)}</td>
+            <td class="whitespace-nowrap px-4 py-3.5">${categoryBadge(item.categoria)}</td>
+            <td class="hidden max-w-xs truncate px-4 py-3.5 text-xs text-[#57534E] md:table-cell" title="${escapeHtml(item.projeto)}">${escapeHtml(item.projeto)}</td>
+            <td class="whitespace-nowrap px-4 py-3.5">${acervoBadge(item.tipo_acervo, item.acervo_raw)}</td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', () => openDrawer(Number(tr.getAttribute('data-id'))));
+        });
+      } else {
+        tableView.classList.add('hidden');
+        grid.classList.remove('hidden');
+
+        grid.innerHTML = sorted.map(item => `
+          <article
+            data-id="${item.id}"
+            class="flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E5E0D5] bg-[#FAF8F5]/60 p-4 transition hover:-translate-y-0.5 hover:border-[#C84B31]/50 hover:bg-white hover:shadow-md"
+          >
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                ${categoryBadge(item.categoria)}
+                <span class="font-mono text-xs font-semibold text-[#57534E]">${escapeHtml(item.ano)}</span>
+              </div>
+              <h3 class="font-display text-base font-bold leading-snug text-[#18181B]">${escapeHtml(item.obra)}</h3>
+              <p class="text-xs text-[#57534E]"><strong class="font-semibold text-[#18181B]">Artista:</strong> ${escapeHtml(item.artista)}</p>
+              <p class="text-xs text-[#57534E] line-clamp-2">${escapeHtml(item.projeto)}</p>
+              ${item.painel ? `<p class="text-[11px] font-medium text-[#1D4ED8]">Suporte: ${escapeHtml(item.painel)}</p>` : ''}
+            </div>
+            <div class="mt-4 flex items-center justify-between border-t border-[#E5E0D5] pt-3">
+              ${acervoBadge(item.tipo_acervo, item.acervo_raw)}
+              <span class="text-xs font-semibold text-[#C84B31]">Ver ficha →</span>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('article[data-id]').forEach(card => {
+          card.addEventListener('click', () => openDrawer(Number(card.getAttribute('data-id'))));
+        });
+      }
+    }
+
+    // Open slide-over drawer with full artwork metadata
+    function openDrawer(id) {
+      const item = OBRAS_DATA.find(d => d.id === id);
+      if (!item) return;
+
+      document.getElementById('drawerId').textContent = `Registro #${String(item.id).padStart(2, '0')}`;
+      const content = document.getElementById('drawerContent');
+
+      content.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            ${categoryBadge(item.categoria)}
+            ${acervoBadge(item.tipo_acervo, item.acervo_raw)}
+          </div>
+          <h4 class="font-display text-2xl font-bold leading-tight text-[#18181B]">${escapeHtml(item.obra)}</h4>
+          <p class="text-sm font-medium text-[#57534E]">${escapeHtml(item.artista)}</p>
+        </div>
+
+        <dl class="grid grid-cols-1 gap-3 rounded-2xl border border-[#E5E0D5] bg-[#FAF8F5] p-4 text-sm">
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Ano de Exibição</dt>
+            <dd class="mt-0.5 font-semibold text-[#18181B]">${escapeHtml(item.ano)}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Categoria / Espaço</dt>
+            <dd class="mt-0.5 font-semibold text-[#18181B]">${escapeHtml(item.categoria)}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Projeto / Edital</dt>
+            <dd class="mt-0.5 text-[#18181B]">${escapeHtml(item.projeto)}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Suporte / Painel</dt>
+            <dd class="mt-0.5 text-[#18181B]">${item.painel ? escapeHtml(item.painel) : '<span class="text-[#8A847B]">Não aplicável / Não registrado</span>'}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Tipo de Acervo (Padronizado)</dt>
+            <dd class="mt-0.5 text-[#18181B]">${escapeHtml(item.tipo_acervo)}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Licenciamento / Observação Original</dt>
+            <dd class="mt-0.5 rounded-lg border border-[#E5E0D5] bg-white px-3 py-2 font-mono text-xs text-[#18181B]">${escapeHtml(item.acervo_raw)}</dd>
+          </div>
+        </dl>
+      `;
+
+      document.getElementById('drawerOverlay').classList.remove('hidden');
+      document.getElementById('detailDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('detailDrawer').classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('drawerOverlay').classList.add('hidden');
+      }, 250);
+    }
+
+    // Export filtered CSV
+    function exportFilteredCsv() {
+      const rows = getSortedData(getFilteredData());
+      if (rows.length === 0) {
+        showToast('Não há obras no recorte atual para exportar.');
+        return;
+      }
+
+      const headers = ['id', 'categoria', 'projeto', 'ano', 'obra', 'artista', 'painel', 'acervo_raw', 'tipo_acervo'];
+      const csvLines = [
+        headers.join(';'),
+        ...rows.map(r => headers.map(h => {
+          const val = r[h] === null || r[h] === undefined ? '' : String(r[h]);
+          return `"${val.replace(/"/g, '""')}"`;
+        }).join(';'))
+      ];
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `catalogo_mis_ce_filtrado_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`CSV exportado com ${rows.length} obras.`);
+    }
+
+    // Sync form controls from state
+    function syncInputsFromState() {
+      document.getElementById('filterSearch').value = state.search;
+      document.getElementById('filterCategoria').value = state.categoria;
+      document.getElementById('filterAno').value = state.ano;
+      document.getElementById('filterAcervo').value = state.tipo_acervo;
+      document.getElementById('filterProjeto').value = state.projeto;
+    }
+
+    // Master render
+    function renderAll() {
+      const filtered = getFilteredData();
+      updateKPIs(filtered);
+      renderChips();
+      updateCharts(filtered);
+      renderPanelSummary(filtered);
+      renderCatalog(filtered);
+    }
+
+    // Event bindings
+    function initEvents() {
+      document.getElementById('filterSearch').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filterCategoria').addEventListener('change', e => {
+        state.categoria = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filterAno').addEventListener('change', e => {
+        state.ano = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filterAcervo').addEventListener('change', e => {
+        state.tipo_acervo = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filterProjeto').addEventListener('change', e => {
+        state.projeto = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        state.search = '';
+        state.categoria = 'Todas';
+        state.ano = 'Todos';
+        state.tipo_acervo = 'Todos';
+        state.projeto = 'Todos';
+        syncInputsFromState();
+        renderAll();
+        showToast('Filtros redefinidos.');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportFilteredCsv);
+
+      // View switcher
+      const tableBtn = document.getElementById('viewTableBtn');
+      const gridBtn = document.getElementById('viewGridBtn');
+      tableBtn.addEventListener('click', () => {
+        state.viewMode = 'table';
+        tableBtn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#18181B] shadow-sm transition';
+        gridBtn.className = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:text-[#18181B]';
+        renderCatalog(getFilteredData());
+      });
+      gridBtn.addEventListener('click', () => {
+        state.viewMode = 'grid';
+        gridBtn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#18181B] shadow-sm transition';
+        tableBtn.className = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:text-[#18181B]';
+        renderCatalog(getFilteredData());
+      });
+
+      // Column sorting
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-sort');
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = 'asc';
+          }
+          renderCatalog(getFilteredData());
+        });
+      });
+
+      // Drawer close
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDrawer();
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      populateProjectFilter();
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
