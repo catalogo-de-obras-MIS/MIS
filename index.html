@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIS-CE | Painel de Obras</title>
+<script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=71iySQSpyWuqFF678u7-NNWO_hiIiRPZQBF_F6IDhoN_VeJxSaUVwjTsdJVTzK2ZeIBUQWw72E-KXoyDXlHJQXqTpN4ll5XYlXs94uW5x1_ZvR9OPVH8GIAqSY41VjuwB4PixCySa2EPyHVKXzZRdR96RxxOGTQjpyoR_VXPgwczNNJp6KiyeE4RGE2PRry73FZCetBV83yrHp13KGsFBk24cV4VupXg2F7hnl48B5tZ0yWQS1aelUbE0R3Bkc-9-tyeyFB5MYqW8q3Soj0U7TmH1_ZgMOB-aAUnmGtemyHlUybFpo_Yq2BWJLQuy-g7y7NJ-TkpJj7InWtlDD4_a_ATawDVGxLC5XD02RulywE" charset="UTF-8"></script><style>
+:root{--bg:#0b1018;--panel:#121c29;--panel2:#172536;--line:#26384b;--text:#edf4fa;--muted:#9fb0c2;--cyan:#5bd4d0;--gold:#e8bd72;--violet:#a99bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1a3044 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1440px;margin:auto;padding:30px 28px 54px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.05;margin:8px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:760px}
+.tag{border:1px solid var(--line);background:#101b28;border-radius:99px;padding:8px 13px;color:var(--muted);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.card{background:linear-gradient(145deg,#152333,#101925);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 30px #0002}
+.klabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.kvalue{font-size:32px;font-weight:750;letter-spacing:-.04em;margin-top:5px}.kfoot{font-size:12px;color:var(--cyan);margin-top:2px}
+.controls{display:grid;grid-template-columns:1.25fr .8fr .8fr 1fr auto;gap:10px;align-items:end;margin-bottom:16px}
+label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+input,select,button{width:100%;background:#0d1722;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--cyan)}button{cursor:pointer;background:#183444;border-color:#2c6973;color:#c9fffb;font-weight:650}button:hover{background:#21495b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.panel-title{font-size:14px;font-weight:700;margin:0 0 14px}.chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(70px,115px) 1fr 35px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.track{height:10px;border-radius:99px;background:#26394a;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),#80aaff)}
+.legend{font-size:11px;color:var(--muted);margin-top:12px}
+.tablehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.count{color:var(--muted);font-size:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;background:#172638;color:#a9bdce;font-size:10px;text-transform:uppercase;letter-spacing:.1em;position:sticky;top:0}
+td,th{padding:12px 14px;border-bottom:1px solid #26384b}td{font-size:12px}tbody tr{cursor:pointer;transition:background .15s}tbody tr:hover{background:#1c3147}tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border:1px solid #355366;background:#132b3a;border-radius:99px;padding:3px 8px;color:#aeece7;font-size:11px}
+.muted{color:var(--muted)}.empty{text-align:center;padding:28px;color:var(--muted)}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(4,8,14,.68);backdrop-filter:blur(3px);z-index:90;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:linear-gradient(160deg,#152333,#0e1622);border-left:1px solid var(--line);box-shadow:-18px 0 42px rgba(0,0,0,.45);z-index:100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 22px 16px;border-bottom:1px solid var(--line)}
+.drawer-eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.drawer-title{font-size:20px;font-weight:750;line-height:1.2;margin:0;color:var(--text)}
+.drawer-close{width:auto;padding:8px 12px;border-radius:10px;background:#0d1722;border:1px solid var(--line);color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.drawer-close:hover{color:var(--text);border-color:var(--cyan);background:#172536}
+.drawer-body{padding:20px 22px 28px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.spec-grid{display:grid;gap:12px;background:#0d1722;border:1px solid var(--line);border-radius:14px;padding:16px}
+.spec-item{border-bottom:1px solid #1f3042;padding-bottom:10px}
+.spec-item:last-child{border-bottom:0;padding-bottom:0}
+.spec-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.spec-val{font-size:13px;color:var(--text);line-height:1.45}
+.hint-click{font-size:11px;color:var(--cyan);margin-left:8px;font-weight:500}
+footer{color:#7f91a3;font-size:11px;margin-top:16px}
+@media(max-width:900px){.controls{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:22px 14px 40px}.top{display:block}.tag{display:inline-block;margin-top:12px}.controls{grid-template-columns:1fr}.kvalue{font-size:27px}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="eyebrow">Museu da Imagem e do Som do Ceará</div><h1>Catálogo de Obras<br>e Acervo Imersivo</h1><div class="sub">Painel Interativo - MIS | CE</div></div><div class="tag">ACERVO • 2022—2026</div></header>
+<section class="kpis">
+<div class="card"><div class="klabel">Obras cadastradas</div><div class="kvalue" id="kTotal">—</div><div class="kfoot">Registros na planilha</div></div>
+<div class="card"><div class="klabel">Artistas / realizadores</div><div class="kvalue" id="kArtists">—</div><div class="kfoot">Nomes distintos informados</div></div>
+<div class="card"><div class="klabel">Ambientes</div><div class="kvalue" id="kEnvs">—</div><div class="kfoot">Abas da planilha</div></div>
+<div class="card"><div class="klabel">Anos de exibição</div><div class="kvalue" id="kYears">—</div><div class="kfoot">Anos identificados</div></div>
+</section>
+<section class="card" style="margin-bottom:14px">
+<div class="controls">
+<div><label for="q">Pesquisar obra ou artista</label><input id="q" placeholder="Digite para pesquisar..."></div>
+<div><label for="env">Ambiente</label><select id="env"><option value="">Todos</option></select></div>
+<div><label for="year">Ano de exibição</label><select id="year"><option value="">Todos</option></select></div>
+<div><label for="project">Projeto / Edital</label><select id="project"><option value="">Todos</option></select></div>
+<div><label>&nbsp;</label><button id="clear">Limpar filtros</button></div>
+</div></section>
+<section class="grid">
+<div class="card"><h2 class="panel-title">Obras por ano</h2><div id="yearChart" class="chart"></div></div>
+<div class="card"><h2 class="panel-title">Obras por ambiente</h2><div id="envChart" class="chart"></div></div>
+</section>
+<section class="card">
+<div class="tablehead"><h2 class="panel-title" style="margin:0">Relação de obras</h2><div class="count" id="resultCount"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Ano</th><th>Ambiente</th><th>Obra</th><th>Artista / Realizador</th><th>Projeto / Edital</th><th>Acervo / Vigência</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+<footer>Gerência de Tecnologia da Informação - MIS | CE</footer>
+</main>
+<div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-eyebrow" id="drawerId">Ficha Técnica</div>
+      <h2 class="drawer-title" id="drawerTitle">—</h2>
+    </div>
+    <button type="button" id="drawerClose" class="drawer-close" aria-label="Fechar ficha técnica">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<script>
+const DATA = [{"ambiente": "Imersiva", "ano": "2022", "obra": "Ontem Choveu no Futuro", "artista": "Batman Zavareze", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2022", "obra": "Horizontes Desejantes", "artista": "Batman Zavareze", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2022", "obra": "CORAGEM", "artista": "Atelie Imersivo - Mestre é quem de repente aprende", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Ednardo Multi mídia", "artista": "Maira Sales", "projeto": "Acervo Geral / Programação", "acervo": "Evento particular"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Chico da Silva", "artista": "Valentino Kmentt", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "O que não nos disseram \"OQNND\"", "artista": "Valentino Kmentt", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada?"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Fragmento KYMERA", "artista": "Obra Coletiva", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Aves do Ceará", "artista": "VJ Suave", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Do Ponto ao Patrimônio", "artista": "UFC - Cientistas Chefe da Cultura", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Farkas", "artista": "Wellington Gadelha", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Vermelho vivo", "artista": "Wellington Gadelha", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "Fosseis do Cariri", "artista": "Professor Adriano oliveira e LabVIS – Laboratório de visualizações interativas e simulações", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "Kebranto", "artista": "Jonas Van e Juno B", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada Fev/25 - Ago/25"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "Re_floresta", "artista": "Roberta Carvalho", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada Abr/25 - Out/25"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "AVATARA", "artista": "Denis Rouver", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada Ago/25 - Fev/26"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "O Paraquedista", "artista": "Cao Guimarães e O Grivo", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Apenas Lembranças", "artista": "Isadora Stevani e Fernando Catatau", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Ypykuéra: Povos Originários e a Megafauna", "artista": "Laboratório de vizualizações interativas e Simulações (LABVIS) da Universidade Federal do Ceará UFC em Parceria com o Lunart Estúdio de animação", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Procedimentos para criar um desenho cintilante", "artista": "Plantomorpho", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada - Jun/26 - Fev/27"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Oríkì de instrução: Como falar com a natureza", "artista": "Ayrson Heráclito", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Xerimbabu Oré - Festa na floresta", "artista": "Luan Rodriguês (Kambô)", "projeto": "Acervo Geral / Programação", "acervo": "Comissionada"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "Festival Solar - O Feitiço das Imagens", "artista": "Tibico Br e Thaís Monteiro", "projeto": "Acervo Geral / Programação", "acervo": "Licenciada - Abr/27"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Ruína, Rastro e Imaginação: Um devir negro nas imagens", "artista": "Felipe Camilo Mesquita Kardoso", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Elas chegam pelo mar", "artista": "Marília Oliveira", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Futurologia ou a possibilidade de fabular o amanhã", "artista": "Jeff Santos", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Salão das aberrâncias", "artista": "Plantomorpho", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Pensar-falar pretuguês: movimentos e presenças", "artista": "Téa Marcelo", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Cama de baleia", "artista": "Taís Monteiro", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Assentamento", "artista": "Zwanga Adjoa Nyack", "projeto": "ATELIÊ DE CRIAÇÃO \"DAQUILO QUE NÃO SABEMOS QUE SABÍAMOS\" (EDITAL OCUPA MIS 2022)", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Trilhas", "artista": "Léo Silva", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Disco Extrema", "artista": "Lyna Lurex", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Taquara Warau", "artista": "Eric Barbosa", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Fome de Brazil", "artista": "Eduardo Bruno", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Adiante", "artista": "Geane Albuquerque de Souza", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Salve Iemanjá", "artista": "Hector Isaias", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Encantoré", "artista": "Henrique Dídimo", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Num Piscar de Olhos", "artista": "Matheus Silva Rocha", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Ô", "artista": "Coletivo No Barraco da Constância Tem!", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Dia a Dia das Galineas", "artista": "Gadi Bergamota", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2023", "obra": "Feed: Alimento", "artista": "Sy Gomes", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "FORTALEZA UTOPIA ANCESTRAL", "artista": "Rafael Mourão e Nyclolas Di", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "GUIA", "artista": "Marissa Noana", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "QUINBANDARIAS DEMANDAS CONTRA COLONIAIS", "artista": "Paolla Martins", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "RmX Diáspora", "artista": "Uirá dos Reis", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Imersiva", "ano": "2024", "obra": "SYTYA", "artista": "Trojany e Taís Koshino", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "7 ARRAIAS", "artista": "Kulumym-açu", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "CEUS ESCARLATES", "artista": "Instituto Luis Karimai e Poesia da Luz", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "SERPENTINE", "artista": "Aspásia Mariana", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "SERTÃO A DERIVA", "artista": "André Moura Lopes e Mateus Uchôa", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Imersiva", "ano": "2025", "obra": "SIMBIOSE FLORESTAL", "artista": "Ruído Preto, Gabrielle Neara, Laila Borges e Natália Coehl", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "ANTROPOCENAS", "artista": "Falteus", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "CEMITERIO", "artista": "Gaby Trindade", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "TENHO UM OCEANO", "artista": "Yvy", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "QUANDO A SERPENTE DESENHA O SOM", "artista": "Merremii", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Imersiva", "ano": "2026", "obra": "CARIMBAMBA", "artista": "Talyson", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Fachada", "ano": "2024", "obra": "Lutas! Memórias da terra", "artista": "Iago Barreto", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023-2028"}, {"ambiente": "Fachada", "ano": "2024", "obra": "A MARÉ VAI SUBIR", "artista": "Joca", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Fachada", "ano": "2024", "obra": "Quando Céus e Pedras transformam tudo em lama", "artista": "Pedra Silva", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Fachada", "ano": "2025", "obra": "BIWOMAN", "artista": "Bárbara Banida", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Fachada", "ano": "2025", "obra": "Morada Nova Game", "artista": "Ingra Rabelo", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Fachada", "ano": "2025", "obra": "Ninguém na Família Nunca Morreu de Amor", "artista": "Mayra Fernandes", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024 - 2029"}, {"ambiente": "Fachada", "ano": "2026", "obra": "ENTRE O CÉU E A TERRA", "artista": "Flávia Almeida (Ela/Dela)", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Fachada", "ano": "2026", "obra": "Pesca, Substantivo Feminino: Fabulações para Simoa e Esperança", "artista": "Jotta Amancio Tomaz (Ela/Dela)", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Fachada", "ano": "2026", "obra": "kilembe", "artista": "Luiz Jorge Luli Pinheiro e Silva (Ele/Dele)", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Sonora", "ano": "2023", "obra": "Ilusão-Contra-Ilusão", "artista": "Fabio Alves", "projeto": "OCUPA MIS 2022", "acervo": "Licenciada 2022 - 2027"}, {"ambiente": "Sonora", "ano": "2024", "obra": "Califórnia", "artista": "Bárbara Banida, Rafaela Vasconcelos e Mariah Duarte", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Sonora", "ano": "2024", "obra": "Manifesto do Sonho", "artista": "Wellington Gadelha", "projeto": "OCUPA MIS 2023", "acervo": "Licenciada 2023 - 2028"}, {"ambiente": "Sonora", "ano": "2025", "obra": "Ebó de Boca", "artista": "izzi vitório (ele/dele)", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024- 2029"}, {"ambiente": "Sonora", "ano": "2025", "obra": "Agreste expandido", "artista": "Vitor Cozilos Vitor (ele/dele)", "projeto": "OCUPA MIS 2024", "acervo": "Licenciada 2024- 2029"}, {"ambiente": "Sonora", "ano": "2026", "obra": "Santuário", "artista": "Arrudas Maria Arruda de Souza Maciel (Ele/Dele)", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}, {"ambiente": "Sonora", "ano": "2026", "obra": "Baixio - nem todo silêncio deve ser quebrado", "artista": "Dora Moreira (Ela/Dela)", "projeto": "OCUPA MIS 2025", "acervo": "Licenciada por tempo indeterminado"}];
+const $ = id => document.getElementById(id);
+const uniq = a => [...new Set(a)].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+function fillSelect(id, values){uniq(values.filter(v=>v && v!=="Não informado")).forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;$(id).appendChild(o)})}
+fillSelect('env',DATA.map(x=>x.ambiente));fillSelect('year',DATA.map(x=>x.ano));fillSelect('project',DATA.map(x=>x.projeto));
+function filtered(){let q=$('q').value.toLocaleLowerCase('pt-BR').trim(),e=$('env').value,y=$('year').value,p=$('project').value;return DATA.filter(x=>(!q||(x.obra+' '+x.artista+' '+x.projeto+' '+x.acervo).toLocaleLowerCase('pt-BR').includes(q))&&(!e||x.ambiente===e)&&(!y||x.ano===y)&&(!p||x.projeto===p)).sort((a,b)=>a.ano.localeCompare(b.ano,'pt-BR',{numeric:true})||a.obra.localeCompare(b.obra,'pt-BR'))}
+function bars(id,arr){let max=Math.max(1,...arr.map(x=>x[1]));$(id).innerHTML=arr.length?arr.map(([name,n])=>`<div class="bar-row"><span title="${esc(name)}">${esc(name)}</span><div class="track"><div class="fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`).join(''):'<div class="empty">Sem dados para os filtros selecionados.</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let d=filtered();$('kTotal').textContent=d.length;$('kArtists').textContent=uniq(d.map(x=>x.artista).filter(x=>x!=='Não informado')).length;$('kEnvs').textContent=uniq(d.map(x=>x.ambiente)).length;$('kYears').textContent=uniq(d.map(x=>x.ano).filter(x=>x!=='Não informado')).length;
+let yc=Object.entries(d.reduce((a,x)=>(a[x.ano]=(a[x.ano]||0)+1,a),{})).sort((a,b)=>a[0].localeCompare(b[0]));bars('yearChart',yc);
+let ec=Object.entries(d.reduce((a,x)=>(a[x.ambiente]=(a[x.ambiente]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);bars('envChart',ec);
+$('resultCount').textContent=`${d.length} registro(s) encontrado(s)`;
+$('tbody').innerHTML=d.length?d.map((x,i)=>`<tr data-idx="${i}"><td>${esc(x.ano)}</td><td><span class="pill">${esc(x.ambiente)}</span></td><td><b>${esc(x.obra)}</b></td><td>${esc(x.artista)}</td><td>${esc(x.projeto)}</td><td>${esc(x.acervo||'—')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhuma obra encontrada.</td></tr>';
+$('tbody').querySelectorAll('tr[data-idx]').forEach(tr=>{tr.addEventListener('click',()=>openDrawer(d[Number(tr.dataset.idx)]))});}
+function openDrawer(x){
+  if(!x)return;
+  const globalIdx=DATA.indexOf(x)+1;
+  $('drawerId').textContent=`Ficha Técnica • Registro #${String(globalIdx).padStart(2,'0')}`;
+  $('drawerTitle').textContent=x.obra||'Não informado';
+  $('drawerBody').innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <span class="pill">${esc(x.ambiente)}</span>
+      <span class="pill" style="border-color:#2f5069;background:#14283a;color:#9fb0c2">${esc(x.ano)}</span>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-item"><div class="spec-label">Título da Obra</div><div class="spec-val"><b>${esc(x.obra||'Não informado')}</b></div></div>
+      <div class="spec-item"><div class="spec-label">Artista(s) / Realizador(es)</div><div class="spec-val">${esc(x.artista||'Não informado')}</div></div>
+      <div class="spec-item"><div class="spec-label">Ambiente Expositivo</div><div class="spec-val">${esc(x.ambiente||'Não informado')}</div></div>
+      <div class="spec-item"><div class="spec-label">Ano de Exibição</div><div class="spec-val">${esc(x.ano||'Não informado')}</div></div>
+      <div class="spec-item"><div class="spec-label">Projeto / Edital</div><div class="spec-val">${esc(x.projeto||'Não informado')}</div></div>
+      <div class="spec-item"><div class="spec-label">Acervo / Vigência de Licenciamento</div><div class="spec-val">${esc(x.acervo||'Não informado')}</div></div>
+    </div>`;
+  $('drawerBackdrop').classList.add('open');
+  $('drawer').classList.add('open');
+}
+function closeDrawer(){
+  $('drawerBackdrop').classList.remove('open');
+  $('drawer').classList.remove('open');
+}
+$('drawerClose').addEventListener('click',closeDrawer);
+$('drawerBackdrop').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+['q','env','year','project'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
+$('clear').addEventListener('click',()=>{['q','env','year','project'].forEach(id=>$(id).value='');render()});
+render();
+</script></body></html>
